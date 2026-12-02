@@ -1,4 +1,4 @@
-# 从一行 Softmax 理解 Triton
+# Triton 逐行 Softmax 与性能验证
 
 对形状为 `(M, N)` 的矩阵逐行计算 softmax，每行的输出之和约为 1。先减去行最大值可避免指数上溢；把最大值、指数、求和、除法放在一个 kernel 内，行内的中间结果可以留在片上。行能放入片上资源时，这能节省全局内存流量。[Triton Fused Softmax 教程](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html)
 
@@ -17,6 +17,8 @@
 ## 三列数据如何放入四个位置
 
 设某行是 `[1, 2, 3]`，B 为 4。掩码 `cols < N` 得到 `[真, 真, 真, 假]`。读取无效列时填负无穷，于是它既不会增大最大值，取指数后也为求和贡献 0；写回用同一掩码，避免覆盖下一行。
+
+## 核函数与正确性检查
 
 下面的 kernel 适用于非空、每行能放进单个 tile、列步长为 1 的二维浮点张量。行步长以元素计；例如从五列矩阵切出前三列后，逻辑列数为 3，但相邻行起点仍相距 5。
 
@@ -49,7 +51,7 @@ if __name__ == "__main__":
 
 官方教程的常驻版本会用编译产物的寄存器、共享内存用量来估算实例数。共享内存用量为 0 时跳过该项除法。经 JIT 入口启动可按类型、目标和参数特化选择产物，只用 `BLOCK_SIZE` 作手写缓存键容易让步长或对齐不同的调用复用错版本。
 
-## 正确性、耗时与有效带宽
+## 计时与有效带宽
 
 - 正确性测试自行给定形状，检查输出与 PyTorch 接近。基准测试由 `@triton.testing.perf_report(...)` 的配置决定横轴、待比较实现和固定参数，调用 `.run()` 后才开始逐项测量。
 - `do_bench(lambda: softmax(x), quantiles=[0.5, 0.2, 0.8])` 把可重复调用的无参函数交给计时器。三个返回值按给定顺序分别是耗时中位数、第 20 和第 80 百分位。
@@ -59,3 +61,5 @@ if __name__ == "__main__":
 ## 从一个 kernel 到图编译
 
 手写 Triton 时由开发者选择把哪些操作装进一个 kernel。图编译器可以从操作之间的依赖发现融合机会，例如对 `relu(x + bias)` 生成一次读入、一次写回的实现。`torch.compile` 是 PyTorch 的编译入口，常见默认路径由 TorchDynamo 捕获图并交给 TorchInductor，GPU 后端可生成 Triton kernel。TVM 用 Relax 与 TensorIR 分别表达图级和算子级计算；XLA 对张量计算图进行优化并面向目标硬件生成可执行代码。具体融合由输入、后端和图的可编译范围决定。[PyTorch 编译器](https://docs.pytorch.org/docs/stable/torch.compiler.html) · [Apache TVM](https://tvm.apache.org/) · [OpenXLA](https://openxla.org/xla)
+
+同一运算的 CUDA 线程分工可对照[矩阵乘法与归约](../CUDA/矩阵乘法与归约.md)。

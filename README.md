@@ -1,35 +1,48 @@
 # 技术学习笔记
 
-这份笔记按问题索引。初学推理时，可以从「怎样生成一个 token」读到「请求怎样进入推理引擎」；写算子时，可以从「数据放在哪」读到「线程何时可以读取结果」，再用性能工具检查自己的判断。
+按类别查找，每篇集中回答一个技术问题。
 
-## 模型与推理服务
+[AI 推理](#ai-推理) · [CUDA](#cuda) · [Triton](#triton) · [Python](#python) · [C++](#c) · [工程工具](#工程工具)
 
-| 复习问题 | 笔记 |
-| --- | --- |
-| 从输入文本到下一个 token，Attention、KV cache、prefill 和 decode 各在哪一步？ | [大模型如何生成下一个 token](notes/early-transformer.md) |
-| 推理服务如何给权重和 KV cache 分配显存？如何从启动日志判断瓶颈？ | [推理服务与显存预算](notes/early-serving.md) |
-| Ubuntu 上怎样从驱动、Toolkit、Python 包一路查到 SGLang 单卡服务？ | [从 CUDA 工具链到 SGLang 单卡服务](notes/dev-cuda-and-sglang.md) |
-| 多个进程如何分工，哪些并行策略需要通信？ | [分布式训练与推理](notes/dev-distributed.md) |
-| 怎样从 GGUF 启动 llama.cpp，理解量化、KV cache 和两种 token/s？ | [技术学习笔记 · CMake、GGML 和 llama.cpp](2026-11-30%20技术学习笔记.md#cmakeggml-和-llamacpp) |
-| Ollama 在推理引擎上提供了哪些模型管理与服务功能？ | [Ollama 与 CUDA 学习笔记](2026-12-01-Ollama-与-CUDA-学习笔记.md#本地模型推理工具) |
+## AI 推理
 
-## CUDA 与 Triton 算子
+- [Transformer 与自回归生成](notes/AI推理/Transformer与自回归生成.md) — 从分词、注意力和 KV cache 理解 prefill 与 decode。
+- [MiniSGLang 的请求生命周期](notes/AI推理/MiniSGLang的请求生命周期.md) — 沿一次请求追踪分词、调度、执行和返回。
+- [进程组与集合通信](notes/AI推理/进程组与集合通信.md) — 区分 rank、进程组、归约和聚集。
+- [模型服务的启动与排错](notes/AI推理/模型服务的启动与排错.md) — 对照启动日志定位依赖、模型下载和显存问题。
+- [llama.cpp 与 Ollama 本地推理](notes/AI推理/llama.cpp与Ollama本地推理.md) — 从 GGUF 启动模型，解释加载参数和吞吐指标。
 
-| 复习问题 | 笔记 |
-| --- | --- |
-| block、warp 和 SM 如何对应？访存模式、Tensor Core、Roofline 怎么联系起来？ | [CUDA 线程、存储和矩阵算力](notes/early-cuda.md) |
-| 怎样编译多个 CUDA 源文件，用矩阵形状、索引与分配容量定位错误？ | [CUDA 构建与矩阵乘排错](notes/early-cuda-build.md) |
-| 合并访存、带 padding 的转置、分块矩阵乘和 CUDA Event 怎样用？ | [技术学习笔记 · CUDA 内核和实验](2026-11-30%20技术学习笔记.md#cuda-内核和实验) |
-| 线程交换数据时，什么时候要屏障、什么时候要内存栅栏或原子操作？ | [CUDA 同步](notes/cuda-synchronization.md) |
-| 哪项资源限制了每个 SM 的驻留 warp 数？怎么用 ncu 检查？ | [Ollama 与 CUDA 学习笔记 · Nsight Compute](2026-12-01-Ollama-与-CUDA-学习笔记.md#nsight-compute-分析与-cuda-排错) |
-| 如何用一个 Triton program 处理一行，验证结果并换算有效带宽？ | [从一行 Softmax 理解 Triton](notes/triton-softmax.md) |
+## CUDA
 
-## 工程工具与编程语言
+- [执行模型与设备属性](notes/CUDA/执行模型与设备属性.md) — 把 grid、block、warp 对应到 SM 和硬件资源。
+- [访存与矩阵转置](notes/CUDA/访存与矩阵转置.md) — 判断全局访存是否合并，计算共享内存 bank 冲突。
+- [矩阵乘法与归约](notes/CUDA/矩阵乘法与归约.md) — 从矩阵形状推导索引，用分块复用数据。
+- [线程同步与内存顺序](notes/CUDA/线程同步与内存顺序.md) — 判断何时需要屏障、内存栅栏或原子操作。
+- [驱动与工具链](notes/CUDA/驱动与工具链.md) — 区分驱动、Toolkit 与运行时版本。
+- [编译目标与项目构建](notes/CUDA/编译目标与项目构建.md) — 理解 PTX、cubin、fatbin 和 CMake 的目标架构。
+- [Occupancy 与寄存器](notes/CUDA/Occupancy与寄存器.md) — 计算驻留上限，权衡每线程寄存器数和 spill。
+- [性能分析与计时](notes/CUDA/性能分析与计时.md) — 用 CUDA Event 测耗时，用 Nsight Compute 检查硬件资源限制。
+- [核函数错误定位](notes/CUDA/核函数错误定位.md) — 区分启动错误与执行错误，用 GDB 定位主机崩溃。
 
-| 复习问题 | 笔记 |
-| --- | --- |
-| 新电脑如何接入 GitHub？怎样知道本地和远程是否一致，怎样撤销已推送的提交？ | [GitHub 接入、历史与远程状态](notes/dev-git-setup.md) |
-| 为什么装过 3.12，终端仍显示 3.14？类装饰器在定义时还是调用时执行？ | [Python 解释器与类装饰器](notes/python-environments-and-decorators.md) |
-| 路由装饰器、异步函数和服务端的请求处理如何联系起来？ | [Python 与 FastAPI](notes/dev-python-and-fastapi.md) |
-| Codex 从哪里读项目规则？C++ 中花括号、随机数和标准头文件怎样用？ | [Codex 配置与 C++ 基础](notes/codex-and-cpp.md) |
-| uv 如何可编辑安装？怎样选 VS Code 远程解释器、查 Linux 进程和系统内存？ | [技术学习笔记 · Python 环境、VS Code 和 Linux](2026-11-30%20技术学习笔记.md#python-环境vs-code-和-linux) |
+## Triton
+
+- [逐行 Softmax 与性能验证](notes/Triton/逐行Softmax与性能验证.md) — 通过 stride、mask、正确性测试和计时理解 program 与 tile。
+
+## Python
+
+- [容器与字符串](notes/Python/容器与字符串.md) — 字符串切片、集合、字典和位运算。
+- [解释器与虚拟环境](notes/Python/解释器与虚拟环境.md) — 在 Ubuntu、uv 和 VS Code 中找出实际运行的 Python。
+- [函数与类装饰器](notes/Python/函数与类装饰器.md) — 区分定义、注册、包装和调用的时机。
+- [FastAPI 路由与请求处理](notes/Python/FastAPI路由与请求处理.md) — 从 HTTP 方法和路径找到处理函数。
+
+## C++
+
+- [列表初始化与容器](notes/CPP/列表初始化与容器.md) — 花括号初始化、子串边界与迭代器区间。
+- [伪随机数与种子](notes/CPP/伪随机数与种子.md) — 重现随机序列，理解整数到浮点数的缩放。
+- [格式化输出与标准流](notes/CPP/格式化输出与标准流.md) — 选择输出流、格式字符串与头文件。
+
+## 工程工具
+
+- [Git 分支对比与撤销](notes/工程工具/Git分支对比与撤销.md) — 接入 GitHub、比较上游、回退改动。
+- [Ubuntu 进程与终端排查](notes/工程工具/Ubuntu进程与终端排查.md) — 查命令来源、父子进程和系统内存。
+- [Codex 项目指令与配置](notes/工程工具/Codex项目指令与配置.md) — 区分 AGENTS.md、运行配置和技能的作用范围。
