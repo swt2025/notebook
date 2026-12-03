@@ -40,6 +40,25 @@ git diff HEAD '@{u}'
 
 **读数示例**　`0 2` 表示上游独有两次提交。若得到 `0 0`，但 `git status -sb` 仍列出文件改动，双方提交相同，工作区仍有变更。
 
+## 先看远端改了什么，再更新本地 main
+
+在仓库内先确认分支并获取远端提交。下面要比较并更新本地 `main`，若当前在其他分支，可用 `git switch main` 切换。
+
+```bash
+git branch --show-current
+git fetch origin
+git log --oneline HEAD..origin/main
+git diff --stat HEAD...origin/main
+```
+
+| 功能与命令 | 命令格式 | 参数与读法 |
+| --- | --- | --- |
+| 确认当前分支 · `git branch --show-current` | `git branch [--show-current]` | 单独运行 `git branch` 会列出本地分支，星号标出当前分支。`git branch -r` 列出已获取的远程跟踪分支。 |
+| 看远端新增提交 · `git log --oneline` | `git log --oneline A..B` | 列出 B 有而 A 没有的提交，每条一行。`HEAD` 指当前提交，`origin/main` 是上次获取到的远端位置。 |
+| 看远端改动规模 · `git diff --stat` | `git diff --stat A...B` | 从 A、B 的共同祖先比较到 B，按文件显示增删统计。 |
+
+`fetch` 下载对象并更新远程跟踪分支，此时本地 `main` 和工作区保持原样。决定采用刚检查过的版本后，在 `main` 上运行 `git merge --ff-only origin/main` 即可直接快进，无需再次联网。如果本地和远端各自有独有提交，`--ff-only` 会停止；想一次获取并更新时，则在 `main` 上用 `git pull --ff-only origin main`。
+
 ## 看历史并选择撤销方式
 
 | 功能与命令 | 命令格式 | 参数与读法 |

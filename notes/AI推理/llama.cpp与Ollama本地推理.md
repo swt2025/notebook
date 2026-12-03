@@ -41,11 +41,13 @@ cmake --build build --config Release
 
 ## 调整上下文、权重放置和 KV 精度
 
+以桌面版 RTX 5070 Ti（16 GB 显存）和 48 GB 系统内存运行 **Qwen3.8-27B** 为例，可先试 `UD-IQ4_XS`（文件 14.4 GB）与 4096 token 上下文。`UD-Q3_K_XL`（13.1 GB）给 KV cache 和计算缓冲区留下更多显存。`UD-Q4_K_M`（16.6 GB）可能需要把部分层放在 CPU 上。文件大小来自发布者，这组启动配置是容量估算，本次未做实机测速。[GGUF 文件列表](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/main) · [Strata 模型选择与内存预算](Strata模型选择与内存预算.md)
+
 把 `-m` 后面的路径替换为已下载的 GGUF 文件，然后运行。以下为笔记中的参数组合，所装版本可用 `./build/bin/llama-cli --help` 核对。
 
 ```bash
 ./build/bin/llama-cli \
-  -m ~/models/Qwen3.8-27B/Qwen3.8-27B-Q4_K_M.gguf \
+  -m ~/models/Qwen3.8-27B/Qwen3.8-27B-UD-IQ4_XS.gguf \
   --jinja -c 4096 -ngl auto --fit on -fa on \
   -ctk q8_0 -ctv q8_0 -b 512 -ub 128 -n 256
 ```
@@ -58,7 +60,7 @@ cmake --build build --config Release
 | `-c 4096`、`-n 256` | 前者设定上下文容量，输入、历史和生成共用；后者限制本轮最多生成的 token 数，遇结束标记可提前停止。 |
 | `-ngl auto`、`--fit on` | 自动选择放到 GPU 上的层数，按可用内存估算放置并调整自动参数，显式上下文大小作为估算条件。 |
 | `-fa on` | 启用 Flash Attention，减少注意力的显存往返。 |
-| `-ctk q8_0`、`-ctv q8_0` | 选择 K、V cache 的存储精度；案例中的量化 V cache 配合 Flash Attention。文件名中的 `Q4_K_M` 则描述权重量化。 |
+| `-ctk q8_0`、`-ctv q8_0` | 选择 K、V cache 的存储精度。案例中的量化 V cache 配合 Flash Attention。文件名中的 `UD-IQ4_XS` 则描述权重量化。 |
 | `-b 512`、`-ub 128` | 逻辑批次上限 512 token，执行小批次上限 128 token，例如长提示词的 512 个 token 可拆成四块。 |
 
 参数随版本演进，尤其要核对后端支持的缓存精度。[CLI 参数](https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md) · [V cache 检查](https://github.com/ggml-org/llama.cpp/blob/master/src/llama-context.cpp)
