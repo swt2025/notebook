@@ -20,6 +20,12 @@ int main() {
 }
 ```
 
+## 容器类型与元素类型
+
+给定 `std::vector<float> v`（头文件 `<vector>`），`using V = decltype(v);` 使 `V` 代表整个容器类型，`V::value_type` 才是元素类型 `float`。换成 `std::vector<int>`，容器本身的类型也随之改变。
+
+PyTorch 中，两个普通张量的 `type(x)` 都可以是 `torch.Tensor`，其 `x.dtype` 可以分别是 `torch.float32` 和 `torch.int64`。从“对象是什么类型”看，Python 的 `type(x)` 和 C++ 的 `typeid(x)` 用途相近。若通过多态基类引用查询，`typeid(x)` 可以反映所引用对象的动态类型。参见[张量创建、类型与设备](../PyTorch/张量创建、类型与设备.md)。
+
 ## 打印类型名称
 
 | 函数签名 | 作用 | 所需头文件 |
