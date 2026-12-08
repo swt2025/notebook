@@ -2,7 +2,7 @@
 
 按类别查找，每篇集中回答一个技术问题。
 
-[AI 推理](#ai-推理) · [CUDA](#cuda) · [Triton](#triton) · [Python](#python) · [C++](#c) · [编译原理](#编译原理) · [工程工具](#工程工具)
+[AI 推理](#ai-推理) · [CUDA](#cuda) · [Triton](#triton) · [PyTorch](#pytorch) · [Python](#python) · [C++](#c) · [编译原理](#编译原理) · [工程工具](#工程工具)
 
 ## AI 推理
 
@@ -31,6 +31,12 @@
 - [TVM、TileLang 与 Triton 的关系](notes/Triton/TVM、TileLang与Triton的关系.md) — 对照模型图融合和内核分块，理解三个项目的分工及 TileLang 的来源。
 - [逐行 Softmax 与性能验证](notes/Triton/逐行Softmax与性能验证.md) — 通过 stride、mask、正确性测试和计时理解 program 与 tile。
 
+## PyTorch
+
+- [张量创建、类型与设备](notes/PyTorch/张量创建、类型与设备.md) — 判断随机分布、元素类型及计算设备，定位 CUDA 整数矩阵乘法报错。
+- [广播与张量乘法](notes/PyTorch/广播与张量乘法.md) — 从切片和右对齐规则推导逐元素乘法、矩阵乘向量的结果形状。
+- [原地操作与自动求导](notes/PyTorch/原地操作与自动求导.md) — 判断原地操作会改动哪个张量，用一次反向传播区分梯度值和计算图节点。
+
 ## Python
 
 - [容器与字符串](notes/Python/容器与字符串.md) — 字符串切片、集合、字典和位运算。
@@ -44,6 +50,8 @@
 - [列表初始化与容器](notes/CPP/列表初始化与容器.md) — 花括号初始化、子串边界与迭代器区间。
 - [伪随机数与种子](notes/CPP/伪随机数与种子.md) — 重现随机序列，理解整数到浮点数的缩放。
 - [格式化输出与标准流](notes/CPP/格式化输出与标准流.md) — 选择输出流、格式字符串与头文件。
+- [用 typeid 查询类型与用 decltype 声明变量](notes/CPP/用typeid查询类型与用decltype声明变量.md) — 从 Python 的 `type(x)` 对照 C++ 的类型信息与类型声明。
+- [和至少为目标值的最短子数组](notes/CPP/和至少为目标值的最短子数组.md) — 在窗口仍达标时记录长度，用单元素反例检查收缩顺序。
 
 ## 编译原理
 
