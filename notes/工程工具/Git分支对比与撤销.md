@@ -26,6 +26,7 @@ GitHub 通过提交里的邮箱关联作者，可以使用账号提供的 norepl
 ```bash
 git fetch origin
 git status -sb
+git log --oneline '@{u}..HEAD'
 git rev-list --left-right --count 'HEAD...@{u}'
 git diff HEAD '@{u}'
 ```
@@ -34,11 +35,25 @@ git diff HEAD '@{u}'
 | --- | --- | --- |
 | 更新远程记录 · `git fetch origin` | `git fetch [远程名]` | 更新 `origin/main` 等引用。Bash 中紧接着用 `echo $?` 检查退出码，0 表示成功；没有新提交时可以无输出。 |
 | 看工作区 · `git status -sb` | `git status [-s] [-b]` | `-s` 用短格式，`-b` 显示当前分支和上游，`??` 表示未跟踪文件。 |
+| 列出本地尚未推送到上游的提交 · `git log --oneline '@{u}..HEAD'` | `git log --oneline A..B` | 每行一条 B 独有（A 中没有）的提交。若上游是 `origin/main`，可写成 `git log --oneline origin/main..HEAD`。 |
 | 数独有提交 · `git rev-list` | `git rev-list --left-right --count '左...右'` | 以上例为准，左数为本地领先数，右数为本地落后数。`@{u}` 表示已配置的上游，可用 `git branch -vv` 查看。 |
 | 比文件内容 · `git diff` | `git diff 左提交 右提交` | `git diff HEAD '@{u}'` 比较两次提交的内容；`git diff HEAD` 查看已跟踪文件相对当前提交的所有未提交改动。 |
 | 获取并快进 · `git pull --ff-only` | `git pull --ff-only [远程名 分支名]` | fetch 后尝试快进；双方各自有新提交时停止。 |
 
 **读数示例**　`0 2` 表示上游独有两次提交。若得到 `0 0`，但 `git status -sb` 仍列出文件改动，双方提交相同，工作区仍有变更。
+
+下面是一组 `git status -sb` 示例输出。首行比较提交历史，文件行显示未提交的改动。
+
+```text
+## main...origin/main [ahead 2]
+ M train.py
+M  README.md
+?? test.py
+```
+
+- **分支行**　`ahead 2` 表示本地有两条提交尚未推送到 `origin/main`。`behind 2` 表示上游多出两条提交。若显示 `main...origin/main` 且没有领先或落后计数，两边指向同一提交。若只显示 `main`，则尚未配置上游。
+- **文件行**　第一列比较暂存区与当前提交，第二列比较工作区与暂存区。`train.py` 的 `M` 在第二列，修改尚未暂存。`README.md` 的 `M` 在第一列，修改已暂存，等待提交。`test.py` 的 `??` 表示文件未跟踪。
+- **已提交但未推送**　如果只剩上面的分支行，工作区可以是干净的，同时仍有两条本地提交待推送。
 
 ## 先看远端改了什么，再更新本地 main
 
